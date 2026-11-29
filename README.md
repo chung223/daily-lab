@@ -1,10 +1,12 @@
 # Daily Lab
 
-Total entries: 165
+Total entries: 166
 
 ## Featured (Latest)
 
-- **2026-11-08** [🔎 Cron Path Audit](2026-11-08-cron-path-audit/README.md) — Cron 路徑與技能引用健檢。11/02～11/08 連續七天每日記憶檔的「靜默失效（仍未修）」累積同一批壞掉的排程：Notion→Google Calendar 兩個排程連續 **70 天** exit=2、每日備份連續 **42** 次失敗、memsync / Readmoo / npm 掃描皆 exit=2、should-dream.sh 連續多日 exit 127、EDMoms 技能引用連續 4 天 not found。根因是 cron 指令稿寫死的路徑隨時間全部過期——且關鍵路徑藏在 no_agent job 的 **wrapper shell** 裡（`oc-notion-sync.sh` 才呼叫真正缺檔的 `sync_notion_sendoff_to_gcal.py`），只掃 job 欄位看不到。本工具兩層都掃：job 欄位 + 遞迴解析 wrapper 腳本鏈，另附技能三態判定（搬家／封存／不存在）、檔案搬家偵測（直接指出搬到哪）、停用中 job 標記。唯讀，不改任何設定。真實環境掃描 33 個 job 抓出 15 個有問題、24 條失效路徑、2 條失效技能；11 項發現逐條比對各 job 在 `~/.hermes/cron/output/<job_id>/` 的實際執行輸出全部一致，其餘 18 個正常 job 無誤報；測試 13/13 通過。驗證通過。
+- **2026-11-29** [🔗 Workbench Publish Audit](2026-11-29-workbench-publish-audit/README.md) — Workbench 交付閉環驗證器。Weekly Workbench 連續兩週（11-15、11-22）做出成品後卡在發佈步驟，公開 GitHub Pages 最後一筆停在 **2026-11-08**，而工作區 Lab/ 裡躺著兩個未發佈成品（11-15 完整度 4/10、11-22 僅 2/10）。既有工具（cron-truth-checker 查狀態欄、cron-path-audit 查 cron 引用路徑、recap-delivery-verifier 查排程產出落地）都沒看過「成品→GitHub」這一段發佈鏈，而這個洞完全看不見：`Lab/` 檔案還在、`git status` 乾淨、排程狀態欄顯示 `completed`/`ok`，所有現有監控都會回報正常。本工具逐項驗證 10 個發佈鏈節點（Lab 目錄／程式檔／README／meta.json／daily-lab 鏡像／README 索引／CHANGELOG／Lab LOG.md／git commit／origin/main 推送），輸出完整度分數、缺哪一步與可直接執行的修復指令。唯讀、零外部依賴、exit 0/1/2 可直接掛排程。驗證通過。
+
+- **2026-11-08** [🔎 Cron Path Audit](2026-11-08-cron-path-audit/README.md) — Cron 路徑與技能引用健檢。11/02～11/08 連續七天每日記憶檔的「靜默失效（仍未修）」累積同一批壞掉的排程：Notion→Google Calendar 兩個排程連續 **70 天** exit=2、每日備份連續 **42** 次失敗、memsync / Readmoo / npm 掃描皆 exit=2、should-dream.sh 連續多天 exit 127、EDMoms 技能引用連續 4 天 not found。根因是 cron 指令稿寫死的路徑隨時間全部過期——且關鍵路徑藏在 no_agent job 的 **wrapper shell** 裡（`oc-notion-sync.sh` 才呼叫真正缺檔的 `sync_notion_sendoff_to_gcal.py`），只掃 job 欄位看不到。本工具兩層都掃：job 欄位 + 遞迴解析 wrapper 腳本鏈，另附技能三態判定（搬家／封存／不存在）、檔案搬家偵測（直接指出搬到哪）、停用中 job 標記。唯讀，不改任何設定。真實環境掃描 33 個 job 抓出 15 個有問題、24 條失效路徑、2 條失效技能；11 項發現逐條比對各 job 在 `~/.hermes/cron/output/<job_id>/` 的實際執行輸出全部一致，其餘 18 個正常 job 無誤報；測試 13/13 通過。驗證通過。
 
 - **2026-11-01** [🔍 Cron Truth Checker](2026-11-01-cron-truth-checker/README.md) — 比對 cron 的「狀態欄」與「實際輸出」，抓出靜默失效。Notion→Google Calendar 兩個排程自 09-28 起累積 50+ 次失敗、資料從未寫入行事曆，但 `hermes cron list` 狀態欄全部顯示 `ok`、`failure_streak=0`；每日備份連續第 35 次失敗也無人察覺。本工具唯讀掃描，比對 `jobs.json` 的 `last_status` 與輸出檔的實際 exit code，並沿 wrapper 腳本追出根因（缺哪個檔）。真實環境單次掃描抓出 6 項靜默失效，人工逐一核對無誤報、無漏報；測試 40/40 通過。驗證通過。
 
@@ -156,6 +158,7 @@ Total entries: 165
 
 ### tool
 
+- 2026-11-29 — [🔗 Workbench Publish Audit](2026-11-29-workbench-publish-audit/README.md)
 - 2026-11-08 — [🔎 Cron Path Audit](2026-11-08-cron-path-audit/README.md)
 - 2026-07-23 — [🍜 Wiki 豆漿店 (Wiki Soy Shop)](2026-07-23/README.md)
 - 2026-07-22 — [🚂 週間時刻表 | Weekly Departure Board](2026-07-22/README.md)

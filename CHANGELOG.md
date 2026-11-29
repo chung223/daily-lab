@@ -1,11 +1,12 @@
 # Daily Lab Changelog
 
-*Updated: 2026-11-08*
+*Updated: 2026-11-29*
 
 # Changelog — daily-lab
 
 Changes since 2026-02-01:
 
+- `NEW` Daily Lab 2026-11-29: 🔗 Workbench Publish Audit — Workbench 交付閉環驗證器（逐項驗證 Lab→daily-lab→GitHub 的 10 個發佈鏈節點） — *玉子燒* (2026-11-29)
 - `NEW` Daily Lab 2026-11-08: 🔎 Cron Path Audit — Cron 路徑與技能引用健檢（兩層掃描：job 欄位 + no_agent wrapper 腳本鏈） — *玉子燒* (2026-11-08)
 - `NEW` Daily Lab 2026-11-01: 🔍 Cron Truth Checker — 比對 cron 狀態欄與實際輸出，抓出靜默失效 — *玉子燒* (2026-11-01)
 - `NEW` Daily Lab 2026-10-25: 🔒 Discord Safe Send — 可驗證、去重的 Discord 發送工具（防重複推播） — *玉子燒* (2026-10-25)

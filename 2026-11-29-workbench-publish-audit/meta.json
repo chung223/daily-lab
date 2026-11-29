@@ -1,0 +1,89 @@
+{
+  "name": "workbench-publish-audit",
+  "title": "Workbench 交付閉環驗證器",
+  "slug": "workbench-publish-audit",
+  "date": "2026-11-29",
+  "category": "automation",
+  "type": "tool",
+  "language": "zh-TW",
+  "description": "掃描 workspace/Lab/ 下所有日期成品目錄，逐項驗證 Lab→daily-lab→GitHub 的 10 個發佈鏈節點（README／meta／鏡像／索引／CHANGELOG／LOG.md／commit／push），輸出完整度分數、缺哪一步與可直接執行的修復指令。唯讀，零外部依賴。",
+  "problem": {
+    "evidence_dates": ["2026-11-15", "2026-11-17", "2026-11-22", "2026-11-25", "2026-11-27", "2026-11-28"],
+    "summary": "Weekly Workbench 連續兩週（2026-11-15、2026-11-22）做出成品後卡在發佈步驟，沒有複製到 daily-lab/、沒寫 README/meta、沒更新索引與 CHANGELOG、沒寫 Lab/LOG.md、沒 git commit/push。公開 GitHub Pages 最後一筆停在 2026-11-08，而工作區 Lab/ 裡躺著兩個未發佈成品（11-15 完整度 4/10、11-22 僅 2/10）。既有工具（11-01 cron-truth-checker 查狀態欄、11-08 cron-path-audit 查 cron 引用路徑、11-22 recap-delivery-verifier 查排程產出落地）都沒有涵蓋『成品→GitHub』這一段發佈鏈。",
+    "quantified": {
+      "artifacts_scanned": 10,
+      "complete": 5,
+      "incomplete": 5,
+      "unpublished_recent": 2,
+      "daily_lab_last_commit_date": "2026-11-08",
+      "gap_2026_11_15_score": "4/10",
+      "gap_2026_11_22_score": "2/10",
+      "github_pages_stale_days": 21
+    }
+  },
+  "solution": {
+    "type": "唯讀診斷工具",
+    "key_insight": "這個洞完全看不見：Lab/ 的檔案還在、git status 乾淨（根本沒 add 過）、排程狀態欄顯示 completed/ok。所有現有監控都會回報正常。必須從『檔案存在』這個角度、主動比對發佈鏈的每一節點，才看得出來。",
+    "features": [
+      "10 節點發佈閉鏈驗證：Lab 目錄／程式檔／README／meta.json／daily-lab 鏡像／README 索引／CHANGELOG／Lab LOG.md／git commit／origin/main 推送",
+      "完整度分數（如 4/10）與逐節點 detail",
+      "--fix-plan 產出可直接貼上執行的修復指令（唯讀，不自動執行）",
+      "exit code 0/1/2 可直接掛排程做告警",
+      "--since 排除歷史包袱、--only 單一成品、--format text|markdown|json、--skip-git 離線模式",
+      "相容既有慣例：meta 日期欄接受 date 或 created_at；CHANGELOG 接受 Daily Lab 日期或 slug；LOG.md 接受目錄名/slug/程式底檔名"
+    ]
+  },
+  "files": [
+    "workbench_publish_audit.py",
+    "test_workbench_publish_audit.py",
+    "README.md",
+    "meta.json"
+  ],
+  "usage": {
+    "default": "python3 workbench_publish_audit.py",
+    "recent_with_fix_plan": "python3 workbench_publish_audit.py --since 2026-11-01 --fix-plan",
+    "markdown": "python3 workbench_publish_audit.py --format markdown --out /tmp/wb-publish-audit.md",
+    "json": "python3 workbench_publish_audit.py --format json",
+    "exit_code": "全部完整 → 0；有未完成 → 1；執行錯誤 → 2"
+  },
+  "verification": {
+    "unit_tests": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "command": "python3 test_workbench_publish_audit.py"
+    },
+    "real_scan": {
+      "artifacts_scanned": 10,
+      "complete": 5,
+      "incomplete": 5,
+      "exit_code": 1
+    },
+    "findings": [
+      "2026-11-15-outbound-reply-tracker [4/10]：完全未發佈（無鏡像、無索引、無 CHANGELOG、無 LOG.md、無 commit）",
+      "2026-11-22-recap-delivery-verifier [2/10]：只有 .py，連 README.md 與 meta.json 都未寫",
+      "2026-10-04-cron-alive-checker [9/10]：LOG.md 缺該行（歷史格式遺漏）",
+      "2026-09-27-edmoms-ifye-diagnosis [9/10]：Lab/ 缺 meta.json（歷史格式遺漏）"
+    ],
+    "manual_cross_check": "五項缺漏逐一比對 Lab/ 實際檔案清單、daily-lab/ 同名目錄、README 索引文字、CHANGELOG 全文 grep、Lab/LOG.md 全部 6 個 NEW 條目、git log -- <dir>/ 與 git merge-base --is-ancestor 結果，全部一致，無誤報。",
+    "bugs_found_by_tests": [
+      "LOG.md 比對用 startswith(date)，實際為 markdown 表格/bullet 格式 → 所有成品誤判缺行",
+      "meta.json 要求 title 欄位，2026-10 以前成品只有 created_at → 6 個歷史成品誤判",
+      "CHANGELOG 只找 slug，實際寫法為『Daily Lab YYYY-MM-DD:』 → 誤判",
+      "測試 fixture 已自動建立 README/meta，測試卻期待缺失 → 修正測試並拆分獨立案例"
+    ]
+  },
+  "limitations": [
+    "唯讀，不自動補發佈（自動寫入多目錄風險高，應由人確認後執行 --fix-plan 輸出的指令）",
+    "只認 YYYY-MM-DD-slug 命名的目錄",
+    "git 推送檢查需本機已有 origin/main 參照",
+    "不驗證 README 內容品質，只檢查存在且非空",
+    "歷史成品（2026-09-27、10-04）仍會報 INCOMPLETE，可用 --since 排除"
+  ],
+  "related": [
+    "2026-11-08-cron-path-audit",
+    "2026-11-22-recap-delivery-verifier",
+    "2026-11-01-cron-truth-checker",
+    "2026-10-25-discord-safe-send"
+  ]
+}
